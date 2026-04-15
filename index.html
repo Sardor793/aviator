@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aviator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0c10;color:#fff;font-family:'Inter',sans-serif;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:16px}
+.wrap{width:100%;max-width:980px}
+.header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:linear-gradient(135deg,#12151c,#1a1e28);border-radius:14px 14px 0 0;border-bottom:1px solid #2a2f3d}
+.logo{font-family:'Rajdhani',sans-serif;font-size:clamp(20px,5vw,28px);font-weight:700;color:#e8534a;letter-spacing:3px;text-transform:uppercase}
+.logo span{color:#fff}
+.bal-box{background:#0d0f14;border:1px solid #2a2f3d;border-radius:10px;padding:8px 18px;display:flex;flex-direction:column;align-items:flex-end}
+.bal-label{font-size:10px;color:#5a6070;letter-spacing:1px;text-transform:uppercase}
+.bal-val{font-size:clamp(14px,3.5vw,20px);font-weight:700;color:#22d68f;font-family:'Rajdhani',sans-serif;letter-spacing:1px}
+.main{display:grid;grid-template-columns:1fr 300px;gap:0;background:#0d0f14}
+@media(max-width:700px){.main{grid-template-columns:1fr}}
+.screen-wrap{position:relative;background:#080a0d;border-right:1px solid #1a1e28}
+@media(max-width:700px){.screen-wrap{border-right:none;border-bottom:1px solid #1a1e28}}
+.screen{height:clamp(220px,45vw,380px);position:relative;overflow:hidden;background:radial-gradient(ellipse at 30% 70%,#0d1a12 0%,#080a0d 60%)}
+.grid-lines{position:absolute;inset:0;background-image:linear-gradient(rgba(34,214,143,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(34,214,143,.04) 1px,transparent 1px);background-size:clamp(24px,5vw,44px) clamp(24px,5vw,44px)}
+.curve-svg{position:absolute;inset:0;width:100%;height:100%}
+#mult{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);font-family:'Rajdhani',sans-serif;font-size:clamp(44px,12vw,80px);font-weight:700;color:#fff;text-align:center;z-index:10;white-space:nowrap;transition:color .3s}
+#mult-sub{position:absolute;top:56%;left:50%;transform:translate(-50%,-50%);font-size:clamp(10px,2.5vw,13px);color:#5a6070;letter-spacing:2px;text-transform:uppercase;z-index:10}
+#plane{position:absolute;z-index:20;font-size:clamp(24px,6vw,38px);left:8%;top:62%;transition:left .09s linear,top .09s linear}
+.crash-overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:30;background:rgba(232,83,74,.08)}
+.crash-txt{font-family:'Rajdhani',sans-serif;font-size:clamp(24px,7vw,42px);font-weight:700;color:#e8534a;letter-spacing:2px;text-align:center}
+.stat-bar{display:flex;gap:0;border-top:1px solid #1a1e28}
+.stat{flex:1;padding:10px 14px;border-right:1px solid #1a1e28;display:flex;flex-direction:column;gap:2px}
+.stat:last-child{border-right:none}
+.stat-label{font-size:10px;color:#3e4452;letter-spacing:1px;text-transform:uppercase}
+.stat-val{font-size:clamp(12px,3vw,15px);font-weight:600;font-family:'Rajdhani',sans-serif;color:#7c8494}
+.side{background:#0d0f14;display:flex;flex-direction:column}
+.bet-section{padding:16px;border-bottom:1px solid #1a1e28}
+.section-title{font-size:11px;color:#3e4452;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px}
+.bet-display{background:#080a0d;border:1px solid #2a2f3d;border-radius:10px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.bet-label{font-size:11px;color:#5a6070}
+.bet-amount{font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;color:#fff}
+.bet-currency{font-size:13px;color:#5a6070;margin-left:3px}
+.bet-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.bet-preset{background:#12151c;border:1px solid #2a2f3d;border-radius:8px;padding:8px 4px;font-size:11px;font-weight:600;color:#7c8494;cursor:pointer;transition:.15s;text-align:center}
+.bet-preset:hover{background:#1a1e28;color:#fff;border-color:#3a4050}
+.bet-row{display:flex;gap:8px;margin-bottom:12px}
+.bet-input{flex:1;background:#080a0d;border:1px solid #2a2f3d;border-radius:8px;padding:10px 12px;color:#fff;font-size:14px;font-family:'Rajdhani',sans-serif;font-weight:600;outline:none;text-align:center}
+.bet-input:focus{border-color:#3a4050}
+.action-btns{display:flex;flex-direction:column;gap:8px}
+#betBtn{background:linear-gradient(135deg,#22d68f,#1ab876);border:none;border-radius:10px;padding:14px;font-size:clamp(13px,3vw,15px);font-weight:700;color:#062018;cursor:pointer;letter-spacing:1px;text-transform:uppercase;transition:.15s;font-family:'Inter',sans-serif}
+#betBtn:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px)}
+#betBtn:disabled{background:#1a1e28;color:#3e4452;cursor:not-allowed;transform:none;filter:none}
+#cashBtn{background:linear-gradient(135deg,#e8534a,#c73b33);border:none;border-radius:10px;padding:14px;font-size:clamp(13px,3vw,15px);font-weight:700;color:#fff;cursor:pointer;letter-spacing:1px;text-transform:uppercase;transition:.15s;font-family:'Inter',sans-serif}
+#cashBtn:hover:not(:disabled){filter:brightness(1.15);transform:translateY(-1px)}
+#cashBtn:disabled{background:#1a1e28;color:#3e4452;cursor:not-allowed;transform:none;filter:none}
+.potential{background:#080a0d;border:1px solid #1a1e28;border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.pot-label{font-size:11px;color:#3e4452}
+.pot-val{font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;color:#22d68f}
+.history-section{padding:16px;border-top:1px solid #1a1e28;flex:1}
+.hist-grid{display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto}
+.hist-grid::-webkit-scrollbar{width:3px}
+.hist-grid::-webkit-scrollbar-track{background:#080a0d}
+.hist-grid::-webkit-scrollbar-thumb{background:#2a2f3d;border-radius:2px}
+.hist-row{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;background:#080a0d;border-radius:7px;border:1px solid #1a1e28}
+.hist-mult{font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700}
+.hist-mult.won{color:#22d68f}
+.hist-mult.lost{color:#e8534a}
+.hist-mult.high{color:#f5a623}
+.hist-badge{font-size:10px;padding:3px 8px;border-radius:4px;font-weight:600;letter-spacing:.5px}
+.hist-badge.won{background:rgba(34,214,143,.12);color:#22d68f;border:1px solid rgba(34,214,143,.2)}
+.hist-badge.lost{background:rgba(232,83,74,.12);color:#e8534a;border:1px solid rgba(232,83,74,.2)}
+.hist-badge.high{background:rgba(245,166,35,.12);color:#f5a623;border:1px solid rgba(245,166,35,.2)}
+.bottom-history{padding:12px 16px;border-top:1px solid #1a1e28;display:flex;gap:6px;flex-wrap:wrap;min-height:52px}
+.bottom-pill{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;padding:4px 10px;border-radius:20px;border:1px solid}
+.bottom-pill.low{color:#e8534a;border-color:rgba(232,83,74,.3);background:rgba(232,83,74,.06)}
+.bottom-pill.mid{color:#7c8494;border-color:rgba(124,132,148,.25);background:rgba(124,132,148,.06)}
+.bottom-pill.high{color:#f5a623;border-color:rgba(245,166,35,.3);background:rgba(245,166,35,.06)}
+.bottom-pill.huge{color:#a78bfa;border-color:rgba(167,139,250,.3);background:rgba(167,139,250,.06)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="logo">AVIA<span>TOR</span></div>
+    <div class="bal-box">
+      <div class="bal-label">Balans</div>
+      <div class="bal-val"><span id="balance">500</span> ₽</div>
+    </div>
+  </div>
+  <div class="main">
+    <div class="screen-wrap">
+      <div class="screen">
+        <div class="grid-lines"></div>
+        <svg class="curve-svg" id="curveSvg"></svg>
+        <div id="mult">1.00<span style="font-size:.55em;color:#7c8494">x</span></div>
+        <div id="mult-sub">Koeffitsient</div>
+        <div id="plane">✈️</div>
+        <div class="crash-overlay" id="crashOverlay"><div class="crash-txt">UÇIB KETDI!</div></div>
+      </div>
+      <div class="stat-bar">
+        <div class="stat"><div class="stat-label">Joriy stavka</div><div class="stat-val" id="statBet">—</div></div>
+        <div class="stat"><div class="stat-label">G'alaba</div><div class="stat-val" id="statWin">—</div></div>
+        <div class="stat"><div class="stat-label">Sessiya</div><div class="stat-val" id="statSession">0 ta</div></div>
+      </div>
+      <div class="bottom-history" id="bottomHistory"></div>
+    </div>
+    <div class="side">
+      <div class="bet-section">
+        <div class="section-title">Stavka miqdori</div>
+        <div class="bet-display">
+          <div class="bet-label">Stavka</div>
+          <div><span class="bet-amount" id="betDisplay">100</span><span class="bet-currency">₽</span></div>
+        </div>
+        <div class="bet-btns">
+          <div class="bet-preset" onclick="setBet(10)">10₽</div>
+          <div class="bet-preset" onclick="setBet(50)">50₽</div>
+          <div class="bet-preset" onclick="setBet(100)">100₽</div>
+          <div class="bet-preset" onclick="setBet(200)">200₽</div>
+        </div>
+        <div class="bet-row">
+          <input type="number" id="bet" class="bet-input" value="100" min="10" oninput="syncBetDisplay()">
+        </div>
+        <div class="action-btns">
+          <button id="betBtn" onclick="startFlight()">▶ STAVKA QILISH</button>
+          <button id="cashBtn" onclick="cashOut()" disabled>💰 OLISH</button>
+        </div>
+        <div class="potential">
+          <div class="pot-label">Kutilayotgan g'alaba</div>
+          <div class="pot-val" id="potVal">100 ₽</div>
+        </div>
+      </div>
+      <div class="history-section">
+        <div class="section-title">So'nggi natijalar</div>
+        <div class="hist-grid" id="histGrid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let balance = 500, currentBet = 100, multiplier = 1.0;
+let isFlying = false, hasCashedOut = false, interval, sessionCount = 0;
+let curvePoints = [];
+
+const balanceEl    = document.getElementById('balance');
+const multEl       = document.getElementById('mult');
+const plane        = document.getElementById('plane');
+const betBtn       = document.getElementById('betBtn');
+const cashBtn      = document.getElementById('cashBtn');
+const betInput     = document.getElementById('bet');
+const histGrid     = document.getElementById('histGrid');
+const bottomHistory= document.getElementById('bottomHistory');
+const crashOverlay = document.getElementById('crashOverlay');
+const curveSvg     = document.getElementById('curveSvg');
+const potVal       = document.getElementById('potVal');
+const statBet      = document.getElementById('statBet');
+const statWin      = document.getElementById('statWin');
+const statSession  = document.getElementById('statSession');
+const betDisplay   = document.getElementById('betDisplay');
+
+function updateBalance() { balanceEl.textContent = Math.floor(balance); }
+function syncBetDisplay() { currentBet = parseFloat(betInput.value) || 100; betDisplay.textContent = currentBet; potVal.textContent = currentBet + ' ₽'; }
+function setBet(v) { betInput.value = v; currentBet = v; betDisplay.textContent = v; updatePotential(); }
+function updatePotential() { potVal.textContent = isFlying ? Math.floor(currentBet * multiplier) + ' ₽' : currentBet + ' ₽'; }
+
+function addToHistory(mult, won) {
+  const cls = mult >= 10 ? 'high' : won ? 'won' : 'lost';
+  const pill = document.createElement('div');
+  pill.className = 'bottom-pill ' + (mult >= 20 ? 'huge' : mult >= 10 ? 'high' : mult >= 2 ? 'mid' : 'low');
+  pill.textContent = mult.toFixed(2) + 'x';
+  bottomHistory.prepend(pill);
+  if (bottomHistory.children.length > 20) bottomHistory.removeChild(bottomHistory.lastChild);
+  const row = document.createElement('div');
+  row.className = 'hist-row';
+  const badge = mult >= 10 ? 'high' : won ? 'won' : 'lost';
+  const label = won ? "G'alaba" : mult >= 10 ? 'Katta' : 'Yiqqan';
+  row.innerHTML = `<span class="hist-mult ${badge}">${mult.toFixed(2)}x</span><span class="hist-badge ${badge}">${label}</span>`;
+  histGrid.prepend(row);
+  if (histGrid.children.length > 12) histGrid.removeChild(histGrid.lastChild);
+}
+
+function drawCurve() {
+  const rect = curveSvg.parentElement.getBoundingClientRect();
+  const w = rect.width || 500, h = rect.height || 320;
+  if (curvePoints.length < 2) { curveSvg.innerHTML = ''; return; }
+  let d = 'M ' + curvePoints.map(p => `${p.x * w} ${h - p.y * h}`).join(' L ');
+  curveSvg.innerHTML = `<path d="${d}" fill="none" stroke="#22d68f" stroke-width="2.5" stroke-linecap="round"/>`;
+}
+
+/*
+  ============================================================
+  YANGI EHTIMOLLIK LOGIKASI (faqat shu funksiya o'zgartirildi)
+  ============================================================
+
+  OLISHSIZ (normal crash):
+    50% — 1.05 – 1.99x  (2x dan OLDIN qulaydi)
+    40% — 2.00 – 2.99x  (2x dan o'tadi, 3x dan oldin qulaydi)
+    10% — 3.00 – 10.0x  (3x dan o'tadi)
+
+  OLISHDAN KEYIN (cashed out) — 5x–12x oralig'ida qulaydi:
+    100% — 5.0 – 12.0x
+*/
+function generateCrashPoint(cashed) {
+  if (cashed) {
+    // 5x dan 12x gacha — tekis taqsimot
+    return 5.0 + Math.random() * 7.0;
+  } else {
+    const r = Math.random();
+    if (r < 0.50) {
+      // 50% ehtimol: 1.05 – 1.99 (2x ga yetmaydi)
+      return 1.05 + Math.random() * 0.94;
+    } else if (r < 0.90) {
+      // 40% ehtimol: 2.00 – 2.99 (2x dan o'tadi, 3x ga yetmaydi)
+      return 2.00 + Math.random() * 0.99;
+    } else {
+      // 10% ehtimol: 3.00 – 10.0
+      return 3.00 + Math.random() * 7.0;
+    }
+  }
+}
+
+function startFlight() {
+  if (isFlying || balance < currentBet) return;
+  currentBet = parseFloat(betInput.value) || 100;
+  if (currentBet > balance) currentBet = balance;
+  balance -= currentBet;
+  updateBalance();
+  multiplier = 1.0; isFlying = true; hasCashedOut = false; curvePoints = [];
+  betBtn.disabled = true; cashBtn.disabled = false;
+  cashBtn.textContent = '💰 OLISH';
+  crashOverlay.style.display = 'none';
+  multEl.style.color = '#fff';
+  statBet.textContent = currentBet + '₽';
+  statWin.textContent = '—';
+  const crashPoint = generateCrashPoint(false);
+  plane.style.transition = 'none'; plane.style.left = '8%'; plane.style.top = '62%';
+  setTimeout(() => { plane.style.transition = 'left .09s linear,top .09s linear'; }, 30);
+  interval = setInterval(() => {
+    multiplier += 0.015 + (multiplier * 0.007);
+    multEl.innerHTML = multiplier.toFixed(2) + '<span style="font-size:.55em;color:#7c8494">x</span>';
+    const progress = Math.min(multiplier / 25, 1);
+    const px = 0.08 + progress * 0.82, py = 0.62 - progress * 0.75;
+    plane.style.left = (px * 100) + '%';
+    plane.style.top  = (py * 100) + '%';
+    curvePoints.push({ x: px, y: 1 - py }); drawCurve();
+    updatePotential();
+    if (multiplier >= crashPoint) {
+      clearInterval(interval); isFlying = false;
+      betBtn.disabled = false; cashBtn.disabled = true;
+      plane.style.transition = 'left .5s,top .5s';
+      plane.style.left = '95%'; plane.style.top = '5%';
+      crashOverlay.style.display = 'flex';
+      multEl.style.color = '#e8534a';
+      setTimeout(() => {
+        plane.style.left = '8%'; plane.style.top = '62%';
+        crashOverlay.style.display = 'none';
+        multEl.style.color = '#fff';
+        curvePoints = []; drawCurve();
+      }, 900);
+      sessionCount++; statSession.textContent = sessionCount + ' ta';
+      addToHistory(multiplier, false);
+    }
+  }, 45);
+}
+
+function cashOut() {
+  if (!isFlying || hasCashedOut) return;
+  hasCashedOut = true; clearInterval(interval);
+  const win = currentBet * multiplier;
+  balance += win; updateBalance();
+  cashBtn.disabled = true; betBtn.disabled = false;
+  cashBtn.textContent = multiplier.toFixed(2) + 'x — OLINDI';
+  statWin.textContent = Math.floor(win) + '₽';
+  sessionCount++; statSession.textContent = sessionCount + ' ta';
+  addToHistory(multiplier, true);
+
+  // Olishdan keyin: 5x – 12x oralig'ida qulaydi
+  const newCrash = generateCrashPoint(true);
+  interval = setInterval(() => {
+    multiplier += 0.02 + (multiplier * 0.009);
+    multEl.innerHTML = multiplier.toFixed(2) + '<span style="font-size:.55em;color:#7c8494">x</span>';
+    const progress = Math.min(multiplier / 30, 1);
+    const px = 0.08 + progress * 0.82, py = 0.62 - progress * 0.75;
+    plane.style.left = (px * 100) + '%';
+    plane.style.top  = (py * 100) + '%';
+    curvePoints.push({ x: px, y: 1 - py }); drawCurve();
+    if (multiplier >= newCrash) {
+      clearInterval(interval); isFlying = false;
+      plane.style.transition = 'left .6s,top .6s';
+      plane.style.left = '95%'; plane.style.top = '5%';
+      crashOverlay.style.display = 'flex';
+      setTimeout(() => {
+        plane.style.left = '8%'; plane.style.top = '62%';
+        crashOverlay.style.display = 'none';
+        curvePoints = []; drawCurve();
+      }, 1000);
+    }
+  }, 40);
+}
+
+updateBalance();
+</script>
+</body>
+</html>
